@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token Verification</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f5f5f5; text-align: center; padding: 50px; }
+  .container { background: white; padding: 30px; border-radius: 10px; display: inline-block; width: 90%; max-width: 500px; }
+  button { padding: 10px 20px; font-size: 16px; margin: 10px; cursor: pointer; border-radius: 5px; border: none; background: #4caf50; color: white; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  .timer { font-size: 24px; margin: 20px 0; }
+  .hidden { display: none; }
+  #finalCode { font-size: 20px; font-weight: bold; color: #2196f3; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Token Verification</h2>
+  <div id="step1">
+    <p>Step 1: Paste your bot token below and click Verify</p>
+    <input type="text" id="userToken" placeholder="Enter token" style="width: 80%; padding: 10px; font-size: 16px;">
+    <br>
+    <button id="verifyBtn">Verify</button>
+    <p id="status" style="color:red;"></p>
+  </div>
+
+  <div id="timerSection" class="hidden">
+    <p>Step <span id="currentStep">1</span> of 7</p>
+    <div class="timer" id="timer">20</div>
+    <button id="nextBtn" disabled>Next</button>
+  </div>
+
+  <div id="finalSection" class="hidden">
+    <h3>✅ Verification Complete!</h3>
+    <p>Your final code is:</p>
+    <p id="finalCode"></p>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 7;
+let timerInterval;
+let userTokenInput = document.getElementById('userToken');
+let statusText = document.getElementById('status');
+let verifyBtn = document.getElementById('verifyBtn');
+let nextBtn = document.getElementById('nextBtn');
+let timerDisplay = document.getElementById('timer');
+let currentStepDisplay = document.getElementById('currentStep');
+let timerSection = document.getElementById('timerSection');
+let step1 = document.getElementById('step1');
+let finalSection = document.getElementById('finalSection');
+let finalCodeDisplay = document.getElementById('finalCode');
+
+// Generate final code
+function generateFinalCode() {
+    return Math.random().toString(36).substring(2, 10).toUpperCase();
+}
+
+// Start 20 second timer
+function startTimer() {
+    let timeLeft = 20;
+    timerDisplay.textContent = timeLeft;
+    nextBtn.disabled = true;
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+        if(timeLeft <= 0) {
+            clearInterval(timerInterval);
+            nextBtn.disabled = false;
+        }
+    }, 1000);
+}
+
+// Handle Verify button
+verifyBtn.addEventListener('click', () => {
+    const token = userTokenInput.value.trim();
+    if(token.length === 0) {
+        statusText.textContent = "❌ Please enter a token";
+        return;
+    }
+    // Assume token is valid for demo; real validation happens via bot
+    statusText.textContent = "✅ Token accepted";
+    step1.classList.add('hidden');
+    timerSection.classList.remove('hidden');
+    currentStepDisplay.textContent = currentStep;
+    startTimer();
+});
+
+// Handle Next button
+nextBtn.addEventListener('click', () => {
+    if(currentStep < totalSteps) {
+        currentStep++;
+        currentStepDisplay.textContent = currentStep;
+        startTimer();
+    } else {
+        // Last step → show final code
+        timerSection.classList.add('hidden');
+        finalSection.classList.remove('hidden');
+        finalCodeDisplay.textContent = generateFinalCode();
+    }
+});
+</script>
+
+</body>
+</html>
